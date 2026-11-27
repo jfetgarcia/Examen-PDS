@@ -1,0 +1,8 @@
+name: pds-examen
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  - numpy
+  - matplotlib
+  - scipy
