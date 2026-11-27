@@ -7,14 +7,13 @@ Examen curso de Procesamiento Digital de Señales
 | File | Descripción |
 | --- | --- |
 | `README.md` | Descripción general del contenido del proyecto. |
-| `Tarea-5-reporte.pdf` | Reporte de resultados de la tarea. |
+| `Examen.pdf` | Reporte de resultados del Examen |
 | `dft_signal.py` | Calcula y grafica la DFT de la señal con ruido. |
 | `environment.yml` | Archivo con dependencias para crear ambiente de conda |
-| `filter_signal.py` | Filtra el ruido armónico de 60 Hz, calcula métricas de calidad y genera el audio filtrado. |
-| `la_muerte_del_angel.wav` | Audio original utilizado como señal de referencia. |
-| `la_muerte_del_angel_power_noise.wav` | Audio contaminado con ruido armónico de 60 Hz. |
-| `pole_zero.py` | Grafica los polos, los ceros y la respuesta en frecuencia del filtro peine IIR. |
-| `sdft_signal.py` | Analiza y grafica el espectro de la señal en cuatro ventanas temporales. |
+| `pregunta1.py` | Realiza modulación de pregunta 1 |
+| `pregunta2.py` | Realiza filtrado en frecuencia de pregunta 2 |
+| `codec_audio.py` | Hace compresion y decompresion de audio pregunta 3 |
+| `filtro_iir.py` | Obtiene orden del filtro y forma del filtro pregunta 4 |
 
 ## Preparar ambiente
 1.  Ejecutar archivo de ambiente 
