@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import scipy.signal as signal
 from scipy.io import wavfile
 from scipy.fft import dct, idct
-from itertools import repeat, compress, groupby, chain, repeat, batched
+from itertools import repeat, compress, groupby, chain
 
 def ilen(iterable):
     # using zip() to wrap the input with 1-tuples which compress() reads as true values.
@@ -32,10 +32,9 @@ def rle_decode(iterable, *, length_first=True):
 
     return np.repeat(valores, repeticiones)
 
-def compresion(senal):
+def compresion(senal, Fc=3):
     N = 512
     w = signal.windows.hamming(N)
-    print(senal.shape)
 
     # Confirmacion de si se ocupa padding
     resto = len(senal) % N
@@ -51,9 +50,8 @@ def compresion(senal):
     # obteniendo la cuantización
     k = np.arange(N, dtype=np.float64)
     Q = 1 + 10**((3*k)/(2*N))
-    Xq = np.round(Xw / Q)
-    # Se elige esto de manera arbitraria como prueba 
-    Fc = 3
+    Xq = np.round(Xw / Q).astype(np.int32)
+
     umbral = int(np.floor(N / Fc))
     Xq[:, umbral:] = 0
 
@@ -61,7 +59,7 @@ def compresion(senal):
     for ventana in Xq:
         pares.extend(rle_encode(ventana, length_first=False))
 
-    return np.asarray(pares).ravel()
+    return np.asarray(pares, dtype=np.int32).ravel()
 
 
 def descompresion(cm, num_muestras=None):
@@ -93,12 +91,6 @@ def descompresion(cm, num_muestras=None):
     return bloques_rec.ravel()[:num_muestras]
 
 
-
-
-
-
-
-
 # Codigo especifico para el archivo de prueba
 # Esto se podria generalizar mejor
 
@@ -107,3 +99,37 @@ fs, audio = wavfile.read('compresion_de_audio/smash.wav')
 print(f"Canales: {audio.ndim}")
 print(f"Fs: {fs} Hz")
 print(f"Data Type: {audio.dtype}")
+
+audio64 = audio.astype(np.float64)
+energia_audio = np.sum(audio64**2)
+
+factores_comp = np.array([1, 2, 2.5, 3, 4, 5, 10, 15, 20])
+cr = np.empty(factores_comp.size)
+snr = np.empty(factores_comp.size)
+
+for i, Fc in enumerate(factores_comp):
+    cm = compresion(audio64, Fc)
+    audio64_desc = descompresion(cm, num_muestras=audio64.size)
+
+    cr[i] = audio.nbytes / cm.nbytes
+
+    energia_error = np.sum((audio64 - audio64_desc)**2)
+
+    snr[i] = 10 * np.log10(energia_audio / energia_error)
+
+# Esto solo se usa para la grafica
+fc_grafica = 1.0 / factores_comp
+
+plt.figure()
+plt.plot(fc_grafica, cr, "o-", label="Filtrado frecuencia")
+plt.ylabel("CR")
+plt.xlabel("FC")
+plt.legend()
+plt.show()
+
+plt.figure()
+plt.plot(fc_grafica, snr, "o-", label="Filtrado frecuencia")
+plt.ylabel("SNR (dB)")
+plt.xlabel("FC")
+plt.legend()
+plt.show()
