@@ -32,3 +32,29 @@ x2 = x[:,1]
 x3 = x[:,2]
 x4 = x[:,3]
 x5 = x[:,4]
+
+fp = np.array([1, 3, 5, 7, 9]) / 20
+Fp = fp * Fs
+
+# Crear las portadoras
+portadoras = np.cos(2 * np.pi * n[:, None] * fp)
+canales = x * portadoras
+transmitida = canales.sum(axis=1)
+
+frecuencias = np.arange(N) * Fs / N
+espectro = np.fft.fft(transmitida)
+magnitud = np.abs(espectro) / N
+
+plt.figure()
+plt.plot(1000*n/Fs, transmitida)
+plt.xlabel("Tiempo (ms)")
+plt.ylabel("Amplitud")
+plt.show()
+
+
+plt.figure()
+plt.plot(frecuencias / 1000, magnitud)
+plt.xlabel("Frecuencia (kHz)")
+plt.ylabel("Magnitud |FFT| / N")
+
+plt.show()
