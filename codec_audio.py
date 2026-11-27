@@ -4,26 +4,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 import scipy.signal as signal
 from scipy.io import wavfile
-from scipy.fft import dct
-from itertools import repeat, compress, groupby
+from scipy.fft import dct, idct
+from itertools import repeat, compress, groupby, chain, repeat, batched
 
 def ilen(iterable):
-    """
-    Return the number of items in iterable.
-
-    >>> ilen(x for x in range(1000000) if x % 3 == 0)
-    333334
-    """
     # using zip() to wrap the input with 1-tuples which compress() reads as true values.
     return sum(compress(repeat(1), zip(iterable)))
 
 def rle_encode(iterable, *, length_first=True):
-    """
-    >>> "".join(rle_encode("AAAABBBCCDAA"))
-    '4A3B2C1D2A'
-    >>> "".join(rle_encode("AAAABBBCCDAA", length_first=False))
-    'A4B3C2D1A2'
-    """
     pares = []
     for valor, grupo in groupby(iterable):
         repeticiones = ilen(grupo)
@@ -33,6 +21,16 @@ def rle_encode(iterable, *, length_first=True):
             pares.append((valor, repeticiones))
 
     return pares
+
+def rle_decode(iterable, *, length_first=True):
+    pares = np.asarray(iterable).reshape(-1, 2)
+
+    if length_first:
+        repeticiones, valores = pares.T
+    else:
+        valores, repeticiones = pares.T
+
+    return np.repeat(valores, repeticiones)
 
 def compresion(senal):
     N = 512
@@ -66,7 +64,33 @@ def compresion(senal):
     return np.asarray(pares).ravel()
 
 
+def descompresion(cm, num_muestras=None):
+    N = 512
 
+    # Separacion de los ventanas
+    ventanas = []
+    inicio = 0
+    acumulado = 0
+
+    for i in range(1, cm.size, 2):
+        repeticiones = int(cm[i])
+
+        acumulado += repeticiones
+        if acumulado == N:
+            cw = cm[inicio:i + 1]
+            ventanas.append(rle_decode(cw, length_first=False))
+            inicio = i + 1
+            acumulado = 0
+
+    # Descuantizar
+    Xq = np.stack(ventanas)
+    k = np.arange(N)
+    Q = 1.0 + 10.0 ** (3.0 * k / (2.0 * N))
+    bloques_rec = idct(Xq * Q, type=2, axis=1, norm="ortho")
+
+    bloques_rec =  bloques_rec / signal.windows.hamming(N)
+
+    return bloques_rec.ravel()[:num_muestras]
 
 
 
@@ -83,6 +107,3 @@ fs, audio = wavfile.read('compresion_de_audio/smash.wav')
 print(f"Canales: {audio.ndim}")
 print(f"Fs: {fs} Hz")
 print(f"Data Type: {audio.dtype}")
-
-res = compresion(audio.astype(np.float64))
-print(res.shape)
