@@ -121,15 +121,13 @@ for i, Fc in enumerate(factores_comp):
 fc_grafica = 1.0 / factores_comp
 
 plt.figure()
-plt.plot(fc_grafica, cr, "o-", label="Filtrado frecuencia")
+plt.plot(fc_grafica, cr, "o-")
 plt.ylabel("CR")
-plt.xlabel("FC")
-plt.legend()
+plt.xlabel("1/FC")
 plt.show()
 
 plt.figure()
-plt.plot(fc_grafica, snr, "o-", label="Filtrado frecuencia")
+plt.plot(fc_grafica, snr, "o-")
 plt.ylabel("SNR (dB)")
-plt.xlabel("FC")
-plt.legend()
+plt.xlabel("1/FC")
 plt.show()
